@@ -21,11 +21,9 @@ export function AskSessionSidebar({
   onDelete: (id: string) => void
 }) {
   return (
-    <aside className="flex h-full min-h-0 w-56 shrink-0 flex-col border-r border-border bg-sidebar max-md:h-auto max-md:max-h-32 max-md:w-full max-md:border-r-0 max-md:border-b">
-      <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-3 max-md:py-2">
-        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-          Sessions
-        </p>
+    <aside className="flex h-full min-h-0 w-60 shrink-0 flex-col border-r border-border bg-sidebar/60 backdrop-blur-xl max-md:h-auto max-md:max-h-36 max-md:w-full max-md:border-r-0 max-md:border-b">
+      <div className="flex items-center justify-between gap-2 border-b border-border/70 px-3 py-3 max-md:py-2.5">
+        <p className="eyebrow">Sessions</p>
         <Button type="button" variant="outline" size="xs" onClick={onNew}>
           <Plus className="size-3" />
           New
@@ -33,7 +31,7 @@ export function AskSessionSidebar({
       </div>
       <div className="min-h-0 flex-1 overflow-auto p-2 max-md:overflow-x-auto max-md:overflow-y-hidden">
         {sessions.length === 0 ? (
-          <p className="px-1 py-2 text-[11px] leading-4 text-muted-foreground">
+          <p className="px-1.5 py-2 text-[11px] leading-relaxed text-muted-foreground">
             New questions start a session you can resume after refresh.
           </p>
         ) : (
@@ -44,16 +42,29 @@ export function AskSessionSidebar({
                 <li key={session.id}>
                   <div
                     className={cn(
-                      "flex items-start gap-1 rounded-md px-2 py-1.5 max-md:w-44",
-                      active ? "bg-sidebar-accent" : "hover:bg-muted/50"
+                      "group/session relative flex items-start gap-1 rounded-lg px-2.5 py-2 transition-colors max-md:w-48",
+                      active
+                        ? "bg-linear-to-r from-primary/14 to-transparent"
+                        : "hover:bg-muted/60"
                     )}
                   >
+                    {active ? (
+                      <span
+                        aria-hidden
+                        className="absolute inset-y-2 left-0 w-[2px] rounded-r-full bg-primary"
+                      />
+                    ) : null}
                     <button
                       type="button"
                       className="min-w-0 flex-1 text-left"
                       onClick={() => onSelect(session.id)}
                     >
-                      <p className="truncate text-xs font-medium">
+                      <p
+                        className={cn(
+                          "truncate text-xs font-medium",
+                          active ? "text-foreground" : "text-muted-foreground"
+                        )}
+                      >
                         {conversationTitle(session.title)}
                       </p>
                       <p className="mt-0.5 text-[10px] text-muted-foreground">
@@ -62,7 +73,7 @@ export function AskSessionSidebar({
                     </button>
                     <button
                       type="button"
-                      className="mt-0.5 rounded-sm p-1 text-muted-foreground hover:bg-background hover:text-foreground"
+                      className="mt-0.5 shrink-0 rounded-md p-1 text-muted-foreground opacity-0 transition-all hover:bg-destructive/12 hover:text-destructive focus-visible:opacity-100 group-hover/session:opacity-100 max-md:opacity-100"
                       aria-label="Delete Ask session"
                       onClick={(event) => {
                         event.preventDefault()

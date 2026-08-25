@@ -43,6 +43,7 @@ export function AppShell({ children }: AppShellProps) {
 
   return (
     <div className="relative flex h-screen overflow-hidden bg-background text-foreground">
+      <AmbientBackdrop />
       <Sidebar
         mobileOpen={mobileNavOpen}
         onNavigate={() => setMobileNavOpen(false)}
@@ -50,7 +51,7 @@ export function AppShell({ children }: AppShellProps) {
       {mobileNavOpen ? (
         <button
           type="button"
-          className="fixed inset-0 z-40 bg-background/70 md:hidden"
+          className="fixed inset-0 z-40 bg-background/70 backdrop-blur-sm md:hidden"
           aria-label="Close navigation"
           onClick={() => setMobileNavOpen(false)}
         />
@@ -69,6 +70,23 @@ export function AppShell({ children }: AppShellProps) {
           {children}
         </main>
       </div>
+    </div>
+  )
+}
+
+/* Two soft aurora washes plus a dot grid. Sits behind everything, costs nothing. */
+function AmbientBackdrop() {
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+      <div className="texture-dots absolute inset-0 opacity-70" />
+      <div
+        className="absolute -top-40 -left-24 size-[36rem] rounded-full blur-3xl"
+        style={{ background: "radial-gradient(circle, var(--aurora-a), transparent 68%)" }}
+      />
+      <div
+        className="absolute -right-32 top-1/3 size-[30rem] rounded-full blur-3xl"
+        style={{ background: "radial-gradient(circle, var(--aurora-b), transparent 68%)" }}
+      />
     </div>
   )
 }

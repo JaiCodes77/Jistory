@@ -1,26 +1,30 @@
 import type { Metadata } from "next"
-import { Atkinson_Hyperlegible, IBM_Plex_Mono, Literata } from "next/font/google"
+import { IBM_Plex_Mono, Inter, Literata } from "next/font/google"
 import Script from "next/script"
 
 import { THEME_INIT_SCRIPT } from "@/lib/theme"
 
 import "./globals.css"
 
-const atkinson = Atkinson_Hyperlegible({
-  variable: "--font-atkinson",
+// Inter carries the UI at small sizes and gives us a real 400–700 weight ramp;
+// Literata keeps the archive/reading character for headings and message bodies.
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
-  weight: ["400", "700"],
+  display: "swap",
 })
 
 const literata = Literata({
   variable: "--font-literata",
   subsets: ["latin"],
+  display: "swap",
 })
 
 const plexMono = IBM_Plex_Mono({
   variable: "--font-plex-mono",
   subsets: ["latin"],
   weight: ["400", "500"],
+  display: "swap",
 })
 
 export const metadata: Metadata = {
@@ -36,7 +40,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${atkinson.variable} ${literata.variable} ${plexMono.variable} dark h-full antialiased`}
+      className={`${inter.variable} ${literata.variable} ${plexMono.variable} dark h-full antialiased`}
       suppressHydrationWarning
     >
       <body className="min-h-full bg-background font-sans text-foreground">

@@ -24,7 +24,11 @@ export function CopyTextButton({
       type="button"
       variant="ghost"
       size="xs"
-      className={cn("text-muted-foreground", className)}
+      className={cn(
+        "text-muted-foreground transition-colors",
+        copied && "text-primary",
+        className
+      )}
       onClick={() => {
         void navigator.clipboard
           .writeText(text)

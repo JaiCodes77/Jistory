@@ -23,9 +23,9 @@ export function ImportIndexBanner({
 }) {
   if (state.indexing) {
     return (
-      <div className="rounded-lg border border-primary/25 bg-primary/8 px-4 py-3">
+      <div className="surface rounded-xl border-primary/25 bg-primary/8 px-4 py-3.5">
         <div className="flex items-start gap-2">
-          <LoaderCircle className="mt-0.5 size-4 shrink-0 animate-spin" />
+          <LoaderCircle className="mt-0.5 size-4 shrink-0 animate-spin text-primary" />
           <div>
             <p className="text-sm font-medium">Indexing embeddings</p>
             <p className="mt-0.5 text-xs text-muted-foreground">
@@ -42,7 +42,7 @@ export function ImportIndexBanner({
 
   if (state.indexError) {
     return (
-      <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+      <div className="surface rounded-xl border-destructive/30 bg-destructive/10 px-4 py-3.5 text-sm text-destructive">
         <div className="flex items-start gap-2">
           <AlertCircle className="mt-0.5 size-4 shrink-0" />
           <div>
@@ -70,9 +70,9 @@ export function ImportIndexBanner({
 
   if (state.keywordReady && !state.indexing) {
     return (
-      <div className="rounded-lg border border-border bg-muted/40 px-4 py-3">
+      <div className="surface rounded-xl border-success/25 bg-success/8 px-4 py-3.5">
         <div className="flex items-start gap-2">
-          <CheckCircle2 className="mt-0.5 size-4 shrink-0" />
+          <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" />
           <div>
             <p className="text-sm font-medium">
               {state.ready ? "Ready for Search and Ask" : "Keyword search is ready"}
@@ -99,7 +99,7 @@ export function ImportError({
   kind: "upload" | "parse" | "index" | "share"
 }) {
   return (
-    <div className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2.5 text-sm text-destructive">
+    <div className="surface flex items-start gap-2 rounded-xl border-destructive/30 bg-destructive/10 px-3.5 py-3 text-sm text-destructive">
       <AlertCircle className="mt-0.5 size-4 shrink-0" />
       <div>
         <p>{message}</p>

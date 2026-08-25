@@ -4,6 +4,7 @@ import { useState } from "react"
 import Link from "next/link"
 import { ChevronDown, ChevronRight } from "lucide-react"
 
+import { SourceChip } from "@/components/layout/source-chip"
 import { ThreadFilament } from "@/components/layout/thread-filament"
 import { Button } from "@/components/ui/button"
 import { conversationTitle, formatDate } from "@/lib/api"
@@ -23,7 +24,7 @@ export function AskSources({ sources }: { sources: SourceReference[] }) {
   const label = `${sources.length} source${sources.length === 1 ? "" : "s"}`
 
   return (
-    <div className="mt-4 border-t border-border pt-3">
+    <div className="mt-4 border-t border-border/70 pt-3">
       <div className="flex min-w-0 items-center gap-2">
         <Button
           type="button"
@@ -47,7 +48,7 @@ export function AskSources({ sources }: { sources: SourceReference[] }) {
                 key={`${source.conversation_id}-${source.message_id ?? sourceIndex}`}
                 href={sourceHref(source)}
                 title={conversationTitle(source.title)}
-                className="inline-flex min-w-0 max-w-[9rem] shrink-0 items-center rounded-md border border-border bg-background px-1.5 py-0.5 text-[11px] font-medium hover:bg-muted"
+                className="inline-flex min-w-0 max-w-[9rem] shrink-0 items-center rounded-md border border-border bg-card/60 px-1.5 py-0.5 text-[11px] font-medium transition-colors hover:border-primary/35 hover:text-primary"
               >
                 <span className="truncate">{conversationTitle(source.title)}</span>
               </Link>
@@ -66,17 +67,21 @@ export function AskSources({ sources }: { sources: SourceReference[] }) {
             <li key={`${source.conversation_id}-${source.message_id ?? sourceIndex}`}>
               <Link
                 href={sourceHref(source)}
-                className="relative block rounded-md py-1.5 pr-2 pl-6 hover:bg-muted"
+                className="group/src relative block rounded-lg py-2 pr-2 pl-6 transition-colors hover:bg-muted/60"
               >
                 <ThreadFilament source={source.source} />
-                <p className="text-sm">
-                  {sourceIndex + 1}. {conversationTitle(source.title)}
+                <p className="text-sm font-medium transition-colors group-hover/src:text-primary">
+                  <span className="font-mono text-xs text-muted-foreground">
+                    {sourceIndex + 1}.
+                  </span>{" "}
+                  {conversationTitle(source.title)}
                 </p>
-                <p className="text-[11px] text-muted-foreground">
-                  {source.source} · {formatDate(source.timestamp)}
+                <p className="mt-1 flex items-center gap-2 text-[11px] text-muted-foreground">
+                  <SourceChip source={source.source} />
+                  {formatDate(source.timestamp)}
                 </p>
                 {source.snippet && (
-                  <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
+                  <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
                     {source.snippet}
                   </p>
                 )}

@@ -182,7 +182,7 @@ function GraphBoard({ focusParam }: { focusParam: string | null }) {
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden">
-      <header className="shrink-0 border-b border-border bg-background px-4 py-2.5 md:px-5">
+      <header className="shrink-0 border-b border-border bg-background/70 px-4 py-3 backdrop-blur-xl md:px-5">
         <div className="flex flex-wrap items-center gap-2">
           <Input
             value={query}
@@ -209,7 +209,7 @@ function GraphBoard({ focusParam }: { focusParam: string | null }) {
               </option>
             ))}
           </select>
-          <div className="inline-flex rounded-lg border border-border p-0.5">
+          <div className="inline-flex rounded-lg border border-border bg-card/60 p-0.5">
             {WEIGHTS.map((item) => (
               <Button
                 key={item.label}
@@ -265,13 +265,31 @@ function GraphBoard({ focusParam }: { focusParam: string | null }) {
           />
         </div>
         {data && (
-          <p className="mt-2 text-[11px] text-muted-foreground">
-            {visible.nodes.length.toLocaleString()} conversations ·{" "}
-            {visible.edges.length.toLocaleString()} links
-            {visible.isolated > 0 ? ` · ${visible.isolated} isolated` : ""}
-            {data.truncated ? " · showing the 600 most recently updated" : ""}
-            {matchIds.size > 0 ? ` · ${matchIds.size} matches` : ""}
-          </p>
+          <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
+            <GraphStat value={visible.nodes.length} label="conversations" />
+            <span aria-hidden className="text-border-strong">·</span>
+            <GraphStat value={visible.edges.length} label="links" />
+            {visible.isolated > 0 && (
+              <>
+                <span aria-hidden className="text-border-strong">·</span>
+                <GraphStat value={visible.isolated} label="isolated" />
+              </>
+            )}
+            {matchIds.size > 0 && (
+              <>
+                <span aria-hidden className="text-border-strong">·</span>
+                <span className="rounded border border-primary/30 bg-primary/10 px-1.5 py-0.5 font-mono text-[10px] font-medium text-primary">
+                  {matchIds.size} matches
+                </span>
+              </>
+            )}
+            {data.truncated && (
+              <>
+                <span aria-hidden className="text-border-strong">·</span>
+                <span>showing the 600 most recently updated</span>
+              </>
+            )}
+          </div>
         )}
       </header>
 
@@ -309,7 +327,7 @@ function GraphBoard({ focusParam }: { focusParam: string | null }) {
                 ))}
               </div>
             )}
-            <p className="pointer-events-none absolute bottom-3 right-4 hidden text-[11px] text-muted-foreground md:block">
+            <p className="pointer-events-none absolute right-4 bottom-3 hidden rounded-lg border border-border bg-card/70 px-2.5 py-1.5 text-[11px] text-muted-foreground backdrop-blur-md md:block">
               Scroll zoom · drag pan · click inspect · double-click open
             </p>
           </div>
@@ -329,10 +347,26 @@ function GraphBoard({ focusParam }: { focusParam: string | null }) {
   )
 }
 
+function GraphStat({ value, label }: { value: number; label: string }) {
+  return (
+    <span>
+      <span className="font-mono tabular-nums text-foreground">
+        {value.toLocaleString()}
+      </span>{" "}
+      {label}
+    </span>
+  )
+}
+
 function LegendSwatch({ name }: { name: string }) {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-2 py-1 text-[11px] text-muted-foreground">
-      <span className={cn("size-2 rounded-full", sourceSwatchClass(name))} />
+    <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card/70 px-2.5 py-1.5 text-[11px] text-muted-foreground backdrop-blur-md">
+      <span
+        className={cn(
+          "size-2 rounded-full shadow-[0_0_6px_currentColor]",
+          sourceSwatchClass(name)
+        )}
+      />
       {name}
     </span>
   )

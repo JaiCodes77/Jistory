@@ -217,16 +217,30 @@ export function ImportUploader() {
               : cursorStatus
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-6 py-10">
-      <div className="flex flex-col gap-2">
-        <PageIntro description="Paste a ChatGPT or Claude share link, upload an export ZIP, or import Cursor chats from a file you choose. Everything stays on this machine." />
-        <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted-foreground">
-          <span>1. Upload or paste</span>
-          <span>2. Parse</span>
-          <span>3. Keyword search ready</span>
-          <span>4. Embeddings indexing</span>
-        </div>
-      </div>
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-6 py-8">
+      <PageIntro
+        eyebrow="Import"
+        title="Bring your history in"
+        description="Paste a ChatGPT or Claude share link, upload an export ZIP, or import Cursor chats from a file you choose. Everything stays on this machine."
+      />
+
+      <ol className="flex flex-wrap items-center gap-x-2 gap-y-2 text-[11px] text-muted-foreground">
+        {["Upload or paste", "Parse", "Keyword search ready", "Embeddings indexing"].map(
+          (step, index) => (
+            <li key={step} className="flex items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card/60 px-2.5 py-1.5">
+                <span className="flex size-4 items-center justify-center rounded-full bg-primary/15 font-mono text-[9px] font-medium text-primary">
+                  {index + 1}
+                </span>
+                {step}
+              </span>
+              {index < 3 ? (
+                <span aria-hidden className="gradient-rule h-px w-4 rounded-full" />
+              ) : null}
+            </li>
+          )
+        )}
+      </ol>
 
       {pageBanner && (
         <ImportIndexBanner
@@ -258,9 +272,9 @@ export function ImportUploader() {
       <div className="grid items-stretch gap-4 lg:grid-cols-2">
         <ShareLinkImporter onStatusChange={setShareStatus} />
 
-        <Card className="h-full border-border bg-card shadow-none">
+        <Card className="edge-lit h-full">
           <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-medium">Export ZIP</CardTitle>
+            <CardTitle className="text-base">Export ZIP</CardTitle>
             <CardDescription>
               {zipSource === "claude"
                 ? "Claude → Settings → Privacy → Export data. Drop the ZIP here; parse starts automatically after upload."
@@ -268,7 +282,7 @@ export function ImportUploader() {
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
-            <div className="flex gap-1 rounded-lg border border-border p-1">
+            <div className="flex gap-1 rounded-lg border border-border bg-muted/40 p-1">
               <Button
                 type="button"
                 size="sm"
@@ -303,18 +317,25 @@ export function ImportUploader() {
               }}
               onDrop={onDrop}
               className={cn(
-                "flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed px-6 py-10 text-center transition-colors",
+                "flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed px-6 py-12 text-center transition-all duration-200",
                 dragActive
-                  ? "border-primary/45 bg-primary/8"
-                  : "border-border bg-background/60",
+                  ? "scale-[1.01] border-primary/55 bg-primary/10 shadow-[0_0_0_4px_color-mix(in_srgb,var(--primary)_12%,transparent)]"
+                  : "border-border-strong bg-background/40 hover:border-primary/35 hover:bg-primary/4",
                 state === "uploading" && "pointer-events-none opacity-70"
               )}
             >
-              <div className="flex size-10 items-center justify-center rounded-md border border-border bg-muted/40">
-                <Upload className="size-4 text-muted-foreground" />
+              <div
+                className={cn(
+                  "flex size-12 items-center justify-center rounded-xl border transition-colors",
+                  dragActive
+                    ? "border-primary/40 bg-primary/15 text-primary"
+                    : "border-border bg-muted/50 text-muted-foreground"
+                )}
+              >
+                <Upload className="size-5" />
               </div>
               <div className="flex flex-col gap-1">
-                <p className="text-sm font-medium">Drop your ZIP here</p>
+                <p className="font-heading text-base tracking-tight">Drop your ZIP here</p>
                 <p className="text-xs text-muted-foreground">
                   or choose a file from your computer
                 </p>
@@ -338,7 +359,7 @@ export function ImportUploader() {
             </div>
 
             {file && (
-              <div className="flex items-center justify-between gap-3 rounded-lg border border-border px-3 py-2.5">
+              <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-muted/30 px-3 py-2.5">
                 <div className="flex min-w-0 items-center gap-2.5">
                   <FileArchive className="size-4 shrink-0 text-muted-foreground" />
                   <div className="min-w-0">
@@ -369,7 +390,7 @@ export function ImportUploader() {
                 </div>
                 <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
                   <div
-                    className="h-full bg-primary transition-[width] duration-150"
+                    className="h-full rounded-full bg-linear-to-r from-primary/70 to-primary transition-[width] duration-150"
                     style={{ width: `${progress}%` }}
                   />
                 </div>
@@ -426,9 +447,9 @@ export function ImportUploader() {
       <CursorImporter onStatusChange={setCursorStatus} />
 
       {result && state === "success" && (
-        <Card className="border-border bg-card shadow-none">
+        <Card className="edge-lit">
           <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-medium">Import summary</CardTitle>
+            <CardTitle className="text-base">Import summary</CardTitle>
             <CardDescription>
               Stored under <span className="font-mono text-xs">{result.folder}</span>
             </CardDescription>
@@ -461,9 +482,9 @@ export function ImportUploader() {
       )}
 
       {parseResult && parseState === "success" && (
-        <Card className="border-border bg-card shadow-none">
+        <Card className="edge-lit">
           <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-medium">Imported</CardTitle>
+            <CardTitle className="text-base">Imported</CardTitle>
             <CardDescription>
               Normalized and stored in SQLite. Keyword search is available while
               embeddings finish indexing.
@@ -490,8 +511,8 @@ export function ImportUploader() {
             )}
 
             {keywordReady && !indexing && (
-              <div className="flex items-start gap-2 rounded-lg border border-border bg-muted/30 px-3 py-2.5 text-sm">
-                <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-foreground" />
+              <div className="flex items-start gap-2 rounded-lg border border-success/25 bg-success/8 px-3 py-2.5 text-sm">
+                <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" />
                 <div>
                   <p className="font-medium">
                     {ready ? "Ready for Search and Ask" : "Ready for keyword search"}
@@ -540,8 +561,8 @@ function SummaryItem({
   mono?: boolean
 }) {
   return (
-    <div className="rounded-lg border border-border px-3 py-2.5">
-      <dt className="text-xs text-muted-foreground">{label}</dt>
+    <div className="rounded-lg border border-border bg-muted/25 px-3 py-2.5">
+      <dt className="eyebrow">{label}</dt>
       <dd
         className={cn(
           "mt-1 truncate text-sm",
@@ -557,9 +578,9 @@ function SummaryItem({
 
 function StatBlock({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg border border-border px-3 py-3">
-      <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="font-heading mt-1 text-2xl tracking-tight">{value}</p>
+    <div className="rounded-lg border border-border bg-muted/25 px-3 py-3.5">
+      <p className="eyebrow">{label}</p>
+      <p className="font-heading mt-1.5 text-3xl tracking-tight tabular-nums">{value}</p>
     </div>
   )
 }

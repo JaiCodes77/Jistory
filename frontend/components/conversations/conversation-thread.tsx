@@ -2,14 +2,16 @@
 
 import Link from "next/link"
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
+import { ArrowLeft } from "lucide-react"
 import { useRouter, useSearchParams } from "next/navigation"
 
 import { ExpandableMessage } from "@/components/conversations/expandable-message"
 import { ForgetButton } from "@/components/conversations/forget-button"
 import { RelatedConversations } from "@/components/graph/related-conversations"
+import { SourceChip } from "@/components/layout/source-chip"
 import { ThreadFilament } from "@/components/layout/thread-filament"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Skeleton } from "@/components/ui/skeleton"
 import { CopyTextButton } from "@/components/ui/copy-text-button"
 import {
   conversationTitle,
@@ -26,10 +28,10 @@ const PAGE_SIZE = 80
 const MAX_RENDERED = 160
 
 const ROLE_STYLES: Record<string, string> = {
-  user: "border-border bg-muted/50",
+  user: "border-border/70 bg-muted/40",
   assistant: "border-border bg-card",
-  system: "border-border bg-background text-muted-foreground",
-  tool: "border-border bg-background text-muted-foreground",
+  system: "border-dashed border-border bg-background/60 text-muted-foreground",
+  tool: "border-dashed border-border bg-background/60 text-muted-foreground",
 }
 
 function mergeMessages(current: MessageItem[], incoming: MessageItem[]): MessageItem[] {
@@ -262,113 +264,148 @@ export function ConversationThread({ conversationId }: { conversationId: string 
   return (
     <div className="flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden lg:flex-row">
       <div className="mx-auto flex h-full min-h-0 w-full max-w-3xl flex-1 flex-col px-6 py-6">
-      <Link href="/conversations" className="mb-4 text-xs text-muted-foreground hover:text-foreground">
-        ← Conversations
-      </Link>
+        <Link
+          href="/conversations"
+          className="group/back mb-4 inline-flex w-fit items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-primary"
+        >
+          <ArrowLeft className="size-3.5 transition-transform group-hover/back:-translate-x-0.5" />
+          Conversations
+        </Link>
 
-      {loading && (
-        <div className="text-sm text-muted-foreground">Loading conversation…</div>
-      )}
-
-      {error && <p className="text-sm text-destructive">{error}</p>}
-
-      {conversation && (
-        <div className="relative mb-4 shrink-0 border-b border-border pb-4 pl-6">
-          <ThreadFilament source={conversation.source} animate />
-          <div className="flex items-start justify-between gap-4">
-            <h2 className="font-heading text-lg tracking-tight">
-              {conversationTitle(conversation.title)}
-            </h2>
-            <ForgetButton
-              confirmCopy="This permanently deletes this conversation, its messages, and embeddings. Search and Ask will no longer use it."
-              onConfirm={async () => {
-                await forgetConversation(conversationId)
-                router.push("/conversations")
-                router.refresh()
-              }}
-            />
-          </div>
-          <div className="mt-3 flex flex-wrap gap-2 text-xs text-muted-foreground">
-            <Badge variant="outline">{conversation.source}</Badge>
-            <span>Created {formatDate(conversation.created_at)}</span>
-            <span>Updated {formatImportedAt(conversation.updated_at)}</span>
-            <span>{conversation.message_count.toLocaleString()} messages</span>
-          </div>
-          <div className="mt-4 lg:hidden">
-            <RelatedConversations key={conversationId} conversationId={conversationId} compact />
-          </div>
-        </div>
-      )}
-
-      <div ref={listRef} className="flex min-h-0 flex-1 flex-col gap-3 overflow-auto pb-10">
-        {hasBefore && !loading && (
-          <div className="flex justify-center">
-            <Button
-              variant="outline"
-              disabled={loadingBefore}
-              onClick={() => void loadEarlier()}
-            >
-              {loadingBefore ? "Loading…" : "Load earlier messages"}
-            </Button>
+        {loading && (
+          <div className="flex flex-col gap-3">
+            <Skeleton className="h-7 w-2/3" />
+            <Skeleton className="h-4 w-1/3" />
+            <Skeleton className="mt-4 h-24 rounded-xl" />
+            <Skeleton className="h-32 rounded-xl" />
           </div>
         )}
 
-        {messages.map((message) => (
-          <article
-            key={message.id}
-            id={`message-${message.id}`}
-            style={
-              highlightId === message.id
-                ? undefined
-                : { contentVisibility: "auto", containIntrinsicSize: "auto 120px" }
-            }
-            className={cn(
-              "relative scroll-mt-6 rounded-lg border py-3 pr-4 pl-6",
-              ROLE_STYLES[message.role] ?? ROLE_STYLES.system,
-              highlightId === message.id &&
-                "border-primary/40 bg-primary/8 ring-2 ring-primary/35"
-            )}
-          >
-            <ThreadFilament source={conversation?.source} />
-            <div className="mb-2 flex items-center justify-between gap-3">
-              <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-                {formatRole(message.role)}
-                {highlightId === message.id ? " · Matched" : ""}
-              </p>
-              <div className="flex shrink-0 items-center gap-1.5">
-                <CopyTextButton text={message.content} />
-                <p className="text-[11px] text-muted-foreground">
-                  {formatImportedAt(message.created_at)}
-                </p>
-              </div>
-            </div>
-            <ExpandableMessage
-              content={message.content}
-              defaultExpanded={highlightId === message.id}
-            />
-          </article>
-        ))}
-
-        {hasAfter && !loading && (
-          <div className="flex justify-center pt-2">
-            <Button
-              variant="outline"
-              disabled={loadingAfter}
-              onClick={() => void loadLater()}
-            >
-              {loadingAfter ? "Loading…" : "Load later messages"}
-            </Button>
-          </div>
-        )}
-
-        {!loading && messages.length > 0 && total > messages.length && (
-          <p className="text-center text-[11px] text-muted-foreground">
-            Showing {messages.length.toLocaleString()} of {total.toLocaleString()} messages
+        {error && (
+          <p className="surface rounded-lg border-destructive/30 bg-destructive/8 px-4 py-3 text-sm text-destructive">
+            {error}
           </p>
         )}
+
+        {conversation && (
+          <div className="relative mb-5 shrink-0 border-b border-border pb-5 pl-6">
+            <ThreadFilament source={conversation.source} animate />
+            <div className="flex items-start justify-between gap-4">
+              <h2 className="font-heading text-2xl leading-snug tracking-tight">
+                {conversationTitle(conversation.title)}
+              </h2>
+              <ForgetButton
+                confirmCopy="This permanently deletes this conversation, its messages, and embeddings. Search and Ask will no longer use it."
+                onConfirm={async () => {
+                  await forgetConversation(conversationId)
+                  router.push("/conversations")
+                  router.refresh()
+                }}
+              />
+            </div>
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+              <SourceChip source={conversation.source} />
+              <span>Created {formatDate(conversation.created_at)}</span>
+              <span aria-hidden className="text-border-strong">·</span>
+              <span>Updated {formatImportedAt(conversation.updated_at)}</span>
+              <span aria-hidden className="text-border-strong">·</span>
+              <span className="font-mono tabular-nums">
+                {conversation.message_count.toLocaleString()} messages
+              </span>
+            </div>
+            <div className="mt-4 lg:hidden">
+              <RelatedConversations
+                key={conversationId}
+                conversationId={conversationId}
+                compact
+              />
+            </div>
+          </div>
+        )}
+
+        <div
+          ref={listRef}
+          className="flex min-h-0 flex-1 flex-col gap-3 overflow-auto pb-10"
+        >
+          {hasBefore && !loading && (
+            <div className="flex justify-center">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={loadingBefore}
+                onClick={() => void loadEarlier()}
+              >
+                {loadingBefore ? "Loading…" : "Load earlier messages"}
+              </Button>
+            </div>
+          )}
+
+          {messages.map((message) => {
+            const highlighted = highlightId === message.id
+            return (
+              <article
+                key={message.id}
+                id={`message-${message.id}`}
+                style={
+                  highlighted
+                    ? undefined
+                    : { contentVisibility: "auto", containIntrinsicSize: "auto 120px" }
+                }
+                className={cn(
+                  "relative scroll-mt-6 rounded-xl border py-3.5 pr-4 pl-6 transition-colors",
+                  ROLE_STYLES[message.role] ?? ROLE_STYLES.system,
+                  highlighted &&
+                    "border-primary/45 bg-primary/8 shadow-[0_0_0_3px_color-mix(in_srgb,var(--primary)_18%,transparent)]"
+                )}
+              >
+                <ThreadFilament source={conversation?.source} />
+                <div className="mb-2 flex items-center justify-between gap-3">
+                  <p className="flex items-center gap-2 text-[11px] font-semibold tracking-wide uppercase text-muted-foreground">
+                    {formatRole(message.role)}
+                    {highlighted ? (
+                      <span className="rounded border border-primary/30 bg-primary/12 px-1.5 py-0.5 font-mono text-[10px] font-medium tracking-normal text-primary normal-case">
+                        matched
+                      </span>
+                    ) : null}
+                  </p>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <CopyTextButton text={message.content} />
+                    <p className="text-[11px] text-muted-foreground">
+                      {formatImportedAt(message.created_at)}
+                    </p>
+                  </div>
+                </div>
+                <ExpandableMessage
+                  content={message.content}
+                  defaultExpanded={highlighted}
+                />
+              </article>
+            )
+          })}
+
+          {hasAfter && !loading && (
+            <div className="flex justify-center pt-2">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={loadingAfter}
+                onClick={() => void loadLater()}
+              >
+                {loadingAfter ? "Loading…" : "Load later messages"}
+              </Button>
+            </div>
+          )}
+
+          {!loading && messages.length > 0 && total > messages.length && (
+            <p className="text-center text-[11px] text-muted-foreground">
+              Showing {messages.length.toLocaleString()} of {total.toLocaleString()}{" "}
+              messages
+            </p>
+          )}
+        </div>
       </div>
-      </div>
-      <aside className="hidden min-h-0 w-80 shrink-0 overflow-auto border-l border-border bg-sidebar lg:block">
+
+      <aside className="hidden min-h-0 w-80 shrink-0 overflow-auto border-l border-border bg-sidebar/50 backdrop-blur-xl lg:block">
         <RelatedConversations key={conversationId} conversationId={conversationId} />
       </aside>
     </div>

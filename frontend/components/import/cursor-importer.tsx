@@ -146,9 +146,9 @@ export function CursorImporter({ onStatusChange }: CursorImporterProps) {
   const canImportPath = Boolean(path.trim() || savedPath)
 
   return (
-    <Card className="border-border bg-card shadow-none">
+    <Card className="edge-lit">
       <CardHeader className="pb-3">
-        <CardTitle className="text-sm font-medium">Cursor</CardTitle>
+        <CardTitle className="text-base">Cursor</CardTitle>
         <CardDescription>
           Local files only. Paste an absolute path to <span className="font-mono">state.vscdb</span>{" "}
           or a transcript folder, or choose the file. Jistory never scans your home
@@ -226,7 +226,7 @@ export function CursorImporter({ onStatusChange }: CursorImporterProps) {
 
         {state === "importing" && (
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <LoaderCircle className="size-3.5 animate-spin" />
+            <LoaderCircle className="size-3.5 animate-spin text-primary" />
             Copying the selected Cursor file and parsing locally…
           </div>
         )}
@@ -236,15 +236,15 @@ export function CursorImporter({ onStatusChange }: CursorImporterProps) {
         {result && state === "success" && (
           <div className="flex flex-col gap-3">
             <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-lg border border-border px-3 py-3">
-                <p className="text-xs text-muted-foreground">Conversations</p>
-                <p className="font-heading mt-1 text-2xl tracking-tight">
+              <div className="rounded-lg border border-border bg-muted/25 px-3 py-3.5">
+                <p className="eyebrow">Conversations</p>
+                <p className="font-heading mt-1.5 text-3xl tracking-tight tabular-nums">
                   {result.conversations.toLocaleString()}
                 </p>
               </div>
-              <div className="rounded-lg border border-border px-3 py-3">
-                <p className="text-xs text-muted-foreground">Messages</p>
-                <p className="font-heading mt-1 text-2xl tracking-tight">
+              <div className="rounded-lg border border-border bg-muted/25 px-3 py-3.5">
+                <p className="eyebrow">Messages</p>
+                <p className="font-heading mt-1.5 text-3xl tracking-tight tabular-nums">
                   {result.messages.toLocaleString()}
                 </p>
               </div>

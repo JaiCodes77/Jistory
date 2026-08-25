@@ -34,23 +34,23 @@ const markdownComponents: Components = {
   ),
   li: ({ children }) => <li className="leading-6 [&>p]:my-1">{children}</li>,
   blockquote: ({ children }) => (
-    <blockquote className="my-3 border-l-2 border-primary/50 pl-3 text-muted-foreground">
+    <blockquote className="my-3 rounded-r-md border-l-2 border-primary/60 bg-primary/5 py-1.5 pr-2 pl-3 text-muted-foreground">
       {children}
     </blockquote>
   ),
-  hr: () => <hr className="my-4 border-border" />,
+  hr: () => <hr className="my-5 border-border" />,
   a: ({ href, children }) => (
     <a
       href={href}
       target="_blank"
       rel="noreferrer"
-      className="underline underline-offset-2 hover:text-foreground"
+      className="text-primary underline decoration-primary/40 underline-offset-2 transition-colors hover:decoration-primary"
     >
       {children}
     </a>
   ),
   table: ({ children }) => (
-    <div className="my-3 overflow-x-auto rounded-lg border border-border">
+    <div className="my-3 overflow-x-auto rounded-lg border border-border bg-card/40">
       <table className="w-full min-w-[28rem] border-collapse text-left text-[13px]">
         {children}
       </table>
@@ -64,7 +64,7 @@ const markdownComponents: Components = {
     <td className="border-b border-border px-3 py-1.5 align-top last:border-b-0">{children}</td>
   ),
   pre: ({ children }) => (
-    <pre className="my-3 overflow-x-auto rounded-lg border border-border bg-muted/40 p-3 font-mono text-[12px] leading-5">
+    <pre className="my-3 overflow-x-auto rounded-lg border border-border bg-[color-mix(in_srgb,var(--muted),var(--background)_40%)] p-3.5 font-mono text-[12px] leading-relaxed">
       {children}
     </pre>
   ),
@@ -73,7 +73,7 @@ const markdownComponents: Components = {
     if (inline) {
       return (
         <code
-          className="rounded-md border border-border bg-muted/60 px-1 py-px font-mono text-[12px]"
+          className="rounded border border-border bg-muted/70 px-1 py-px font-mono text-[12px] text-foreground"
           {...props}
         >
           {children}

@@ -104,9 +104,9 @@ export function ShareLinkImporter({ onStatusChange }: ShareLinkImporterProps) {
   }
 
   return (
-    <Card className="h-full border-border bg-card shadow-none">
+    <Card className="edge-lit h-full">
       <CardHeader className="pb-3">
-        <CardTitle className="text-sm font-medium">Share link</CardTitle>
+        <CardTitle className="text-base">Share link</CardTitle>
         <CardDescription>
           In ChatGPT or Claude, open a chat → Share → Copy link, then paste it
           here. One public snapshot becomes one local conversation.
@@ -140,7 +140,7 @@ export function ShareLinkImporter({ onStatusChange }: ShareLinkImporterProps) {
 
         {state === "importing" && (
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <LoaderCircle className="size-3.5 animate-spin" />
+            <LoaderCircle className="size-3.5 animate-spin text-primary" />
             Fetching the public share page…
           </div>
         )}
@@ -150,15 +150,15 @@ export function ShareLinkImporter({ onStatusChange }: ShareLinkImporterProps) {
         {result && state === "success" && (
           <div className="flex flex-col gap-3">
             <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-lg border border-border px-3 py-3">
-                <p className="text-xs text-muted-foreground">Conversations</p>
-                <p className="font-heading mt-1 text-2xl tracking-tight">
+              <div className="rounded-lg border border-border bg-muted/25 px-3 py-3.5">
+                <p className="eyebrow">Conversations</p>
+                <p className="font-heading mt-1.5 text-3xl tracking-tight tabular-nums">
                   {result.conversations.toLocaleString()}
                 </p>
               </div>
-              <div className="rounded-lg border border-border px-3 py-3">
-                <p className="text-xs text-muted-foreground">Messages</p>
-                <p className="font-heading mt-1 text-2xl tracking-tight">
+              <div className="rounded-lg border border-border bg-muted/25 px-3 py-3.5">
+                <p className="eyebrow">Messages</p>
+                <p className="font-heading mt-1.5 text-3xl tracking-tight tabular-nums">
                   {result.messages.toLocaleString()}
                 </p>
               </div>

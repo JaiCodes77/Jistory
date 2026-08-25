@@ -2,12 +2,12 @@
 
 import { useRouter } from "next/navigation"
 
+import { SourceChip } from "@/components/layout/source-chip"
 import { ThreadFilament } from "@/components/layout/thread-filament"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { conversationTitle, formatDate } from "@/lib/api"
-import { formatWeight, sourceSwatchClass } from "@/lib/graph-style"
-import { cn } from "@/lib/utils"
+import { formatWeight } from "@/lib/graph-style"
 import type { GraphEdge, GraphNode } from "@/types/api"
 
 export function GraphInspector({
@@ -25,10 +25,12 @@ export function GraphInspector({
 
   if (!node) {
     return (
-      <aside className="hidden h-full min-h-0 w-80 shrink-0 flex-col border-l border-border bg-sidebar xl:flex">
+      <aside className="hidden h-full min-h-0 w-80 shrink-0 flex-col border-l border-border bg-sidebar/60 backdrop-blur-xl xl:flex">
         <div className="px-4 py-5">
-          <p className="text-[11px] uppercase tracking-wide text-muted-foreground">Inspector</p>
-          <h3 className="font-heading mt-1 text-sm leading-snug">No conversation selected</h3>
+          <p className="eyebrow">Inspector</p>
+          <h3 className="mt-1.5 font-heading text-base leading-snug tracking-tight">
+            No conversation selected
+          </h3>
           <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
             Click a node to inspect its links. Double-click opens the thread.
           </p>
@@ -50,20 +52,26 @@ export function GraphInspector({
     .sort((a, b) => b.edge.weight - a.edge.weight)
 
   return (
-    <aside className="flex h-full min-h-0 w-full shrink-0 flex-col border-t border-border bg-sidebar xl:w-80 xl:border-t-0 xl:border-l">
+    <aside className="flex h-full min-h-0 w-full shrink-0 flex-col border-t border-border bg-sidebar/60 backdrop-blur-xl xl:w-80 xl:border-t-0 xl:border-l">
       <div className="relative border-b border-border px-4 py-4 pl-6">
         <ThreadFilament source={node.source} animate />
-        <p className="text-[11px] uppercase tracking-wide text-muted-foreground">Conversation</p>
-        <h3 className="font-heading mt-1 text-sm leading-snug">{conversationTitle(node.title)}</h3>
-        <div className="mt-2 flex flex-wrap items-center gap-1.5">
-          <Badge variant="outline" className="gap-1.5">
-            <span className={cn("size-2 rounded-full", sourceSwatchClass(node.source))} />
-            {node.source}
-          </Badge>
-          <span className="text-[11px] text-muted-foreground">{formatDate(node.last_message_at)}</span>
+        <p className="eyebrow">Conversation</p>
+        <h3 className="mt-1.5 font-heading text-base leading-snug tracking-tight">
+          {conversationTitle(node.title)}
+        </h3>
+        <div className="mt-2.5 flex flex-wrap items-center gap-2">
+          <SourceChip source={node.source} />
+          <span className="text-[11px] text-muted-foreground">
+            {formatDate(node.last_message_at)}
+          </span>
         </div>
         <p className="mt-2 text-[11px] text-muted-foreground">
-          {node.message_count.toLocaleString()} messages · {degree} {degree === 1 ? "link" : "links"}
+          <span className="font-mono tabular-nums text-foreground">
+            {node.message_count.toLocaleString()}
+          </span>{" "}
+          messages ·{" "}
+          <span className="font-mono tabular-nums text-foreground">{degree}</span>{" "}
+          {degree === 1 ? "link" : "links"}
         </p>
         {topics.length > 0 && (
           <div className="mt-2 flex flex-wrap gap-1">
@@ -93,9 +101,7 @@ export function GraphInspector({
         </div>
       </div>
       <div className="min-h-0 flex-1 overflow-auto px-4 py-3">
-        <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-          Linked conversations
-        </p>
+        <p className="eyebrow">Linked conversations</p>
         {neighbors.length === 0 ? (
           <p className="mt-2 text-sm text-muted-foreground">No links at the current filter.</p>
         ) : (
@@ -105,21 +111,32 @@ export function GraphInspector({
                 key={other.id}
                 type="button"
                 onClick={() => onSelect(other.id)}
-                className="relative rounded-md border border-border bg-card py-2 pr-3 pl-6 text-left hover:bg-muted/50"
+                className="surface-interactive group/link relative w-full py-2.5 pr-3 pl-6 text-left"
               >
                 <ThreadFilament source={other.source} />
                 <div className="flex items-start justify-between gap-2">
-                  <p className="truncate text-sm">{conversationTitle(other.title)}</p>
-                  <span className="shrink-0 text-[11px] text-muted-foreground">
+                  <p className="truncate text-sm font-medium transition-colors group-hover/link:text-primary">
+                    {conversationTitle(other.title)}
+                  </p>
+                  <span className="shrink-0 font-mono text-[11px] tabular-nums text-muted-foreground">
                     {formatWeight(edge.weight)}
                   </span>
                 </div>
-                <p className="mt-0.5 text-[11px] text-muted-foreground">{other.source}</p>
-                <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">{edge.reason}</p>
+                <div className="mt-1.5">
+                  <SourceChip source={other.source} />
+                </div>
+                <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
+                  {edge.reason}
+                </p>
                 <span
-                  className="mt-2 block h-0.5 rounded-full bg-foreground/20"
-                  style={{ width: `${Math.max(12, Math.min(100, edge.weight * 100))}%` }}
-                />
+                  aria-hidden
+                  className="mt-2 block h-1 overflow-hidden rounded-full bg-muted"
+                >
+                  <span
+                    className="block h-full rounded-full bg-linear-to-r from-primary/70 to-primary"
+                    style={{ width: `${Math.max(12, Math.min(100, edge.weight * 100))}%` }}
+                  />
+                </span>
               </button>
             ))}
           </div>

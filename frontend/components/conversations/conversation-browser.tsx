@@ -2,15 +2,23 @@
 
 import Link from "next/link"
 import { useCallback, useEffect, useState } from "react"
+import { Filter, Search as SearchIcon } from "lucide-react"
 
 import { ForgetButton } from "@/components/conversations/forget-button"
 import { EmptyState } from "@/components/layout/empty-state"
 import { PageIntro } from "@/components/layout/page-intro"
+import { SourceChip } from "@/components/layout/source-chip"
 import { ThreadFilament } from "@/components/layout/thread-filament"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { conversationTitle, forgetConversation, formatDate, listConversationSources, listConversations } from "@/lib/api"
+import { SkeletonRows } from "@/components/ui/skeleton"
+import {
+  conversationTitle,
+  forgetConversation,
+  formatDate,
+  listConversationSources,
+  listConversations,
+} from "@/lib/api"
 import type { ConversationSummary } from "@/types/api"
 
 const RANGES = [
@@ -98,22 +106,42 @@ export function ConversationBrowser() {
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-6 py-8">
-      <PageIntro description="Imported chats on this machine. Use / or ⌘K to search inside messages." />
+      <PageIntro
+        eyebrow="Conversations"
+        title="Imported chats"
+        description="Every thread stored on this machine. Use / or ⌘K to search inside the messages themselves."
+        actions={
+          total > 0 ? (
+            <span className="rounded-lg border border-border bg-card/60 px-3 py-1.5 font-mono text-xs tabular-nums text-muted-foreground">
+              {total.toLocaleString()} total
+            </span>
+          ) : null
+        }
+      />
 
-      <div className="surface flex flex-col gap-3 rounded-lg p-3">
+      <div className="surface edge-lit flex flex-col gap-3 rounded-xl p-3.5">
+        <div className="flex items-center gap-2">
+          <Filter className="size-3.5 text-muted-foreground" />
+          <p className="eyebrow">Filter</p>
+        </div>
         <div className="grid gap-2 md:grid-cols-4">
-          <Input
-            value={search}
-            onChange={(event) => {
-              setSearch(event.target.value)
-              setPage(1)
-            }}
-            placeholder="Filter by title"
-          />
+          <div className="relative">
+            <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={search}
+              onChange={(event) => {
+                setSearch(event.target.value)
+                setPage(1)
+              }}
+              placeholder="Filter by title"
+              className="pl-8.5"
+            />
+          </div>
           <select
             value={source}
             onChange={(event) => updateFilter(setSource, event.target.value)}
             className="field-select"
+            aria-label="Filter by source"
           >
             <option value="">All sources</option>
             {sourceOptions.map((name) => (
@@ -126,6 +154,7 @@ export function ConversationBrowser() {
             value={range}
             onChange={(event) => updateFilter(setRange, event.target.value)}
             className="field-select"
+            aria-label="Filter by date range"
           >
             {RANGES.map((item) => (
               <option key={item.value} value={item.value}>
@@ -137,6 +166,7 @@ export function ConversationBrowser() {
             value={sort}
             onChange={(event) => updateFilter(setSort, event.target.value)}
             className="field-select"
+            aria-label="Sort order"
           >
             {SORTS.map((item) => (
               <option key={item.value} value={item.value}>
@@ -151,21 +181,25 @@ export function ConversationBrowser() {
               type="date"
               value={dateFrom}
               onChange={(event) => updateFilter(setDateFrom, event.target.value)}
+              aria-label="From date"
             />
             <Input
               type="date"
               value={dateTo}
               onChange={(event) => updateFilter(setDateTo, event.target.value)}
+              aria-label="To date"
             />
           </div>
         )}
       </div>
 
-      {error && <p className="text-sm text-destructive">{error}</p>}
-
-      {loading && (
-        <div className="text-sm text-muted-foreground">Loading conversations…</div>
+      {error && (
+        <p className="surface rounded-lg border-destructive/30 bg-destructive/8 px-4 py-3 text-sm text-destructive">
+          {error}
+        </p>
       )}
+
+      {loading && <SkeletonRows rows={6} />}
 
       {!loading && total === 0 && !filtersActive && (
         <EmptyState
@@ -175,9 +209,11 @@ export function ConversationBrowser() {
       )}
 
       {!loading && total === 0 && filtersActive && (
-        <p className="text-sm text-muted-foreground">
-          No conversations match these filters.
-        </p>
+        <div className="surface rounded-xl px-6 py-12 text-center">
+          <p className="text-sm text-muted-foreground">
+            No conversations match these filters.
+          </p>
+        </div>
       )}
 
       {!loading && items.length > 0 && (
@@ -185,16 +221,16 @@ export function ConversationBrowser() {
           {items.map((item) => (
             <div
               key={item.id}
-              className="surface relative flex items-stretch overflow-hidden rounded-lg"
+              className="surface-interactive group/row relative flex items-stretch overflow-hidden"
             >
               <ThreadFilament source={item.source} />
               <Link
                 href={`/conversations/${item.id}`}
-                className="min-w-0 flex-1 py-3 pr-4 pl-6 transition-colors hover:bg-muted/40"
+                className="min-w-0 flex-1 py-3.5 pr-4 pl-6"
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium">
+                    <p className="truncate text-sm font-medium transition-colors group-hover/row:text-primary">
                       {conversationTitle(item.title)}
                     </p>
                     <p className="mt-1 text-xs text-muted-foreground">
@@ -202,10 +238,10 @@ export function ConversationBrowser() {
                       {item.message_count.toLocaleString()} messages
                     </p>
                   </div>
-                  <Badge variant="outline">{item.source}</Badge>
+                  <SourceChip source={item.source} className="mt-0.5" />
                 </div>
               </Link>
-              <div className="flex items-center border-l border-border px-2">
+              <div className="flex items-center border-l border-border/70 px-2 opacity-0 transition-opacity duration-200 group-hover/row:opacity-100 focus-within:opacity-100 max-md:opacity-100">
                 <ForgetButton
                   confirmCopy="This permanently deletes this conversation, its messages, and embeddings. Search and Ask will no longer use it."
                   onConfirm={async () => {
@@ -220,9 +256,9 @@ export function ConversationBrowser() {
       )}
 
       {total > PAGE_SIZE && (
-        <div className="flex items-center justify-between text-sm">
-          <p className="text-muted-foreground">
-            {total.toLocaleString()} conversations
+        <div className="flex items-center justify-between gap-3 border-t border-border/60 pt-4 text-sm">
+          <p className="text-xs text-muted-foreground">
+            Page {page} of {pageCount} · {total.toLocaleString()} conversations
           </p>
           <div className="flex items-center gap-2">
             <Button
@@ -233,9 +269,6 @@ export function ConversationBrowser() {
             >
               Previous
             </Button>
-            <span className="text-xs text-muted-foreground">
-              {page} / {pageCount}
-            </span>
             <Button
               variant="outline"
               size="sm"

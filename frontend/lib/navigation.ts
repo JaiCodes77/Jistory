@@ -8,45 +8,34 @@ import {
   Upload,
 } from "lucide-react"
 
-import type { NavItem } from "@/types/navigation"
+import type { NavGroup, NavItem } from "@/types/navigation"
 
-export const mainNav: NavItem[] = [
+export const navGroups: NavGroup[] = [
   {
-    title: "Dashboard",
-    href: "/",
-    icon: LayoutDashboard,
+    label: "Memory",
+    items: [
+      { title: "Dashboard", href: "/", icon: LayoutDashboard, hint: "Snapshot" },
+      { title: "Conversations", href: "/conversations", icon: MessageSquareText, hint: "Browse" },
+      { title: "Graph", href: "/graph", icon: Network, hint: "Connections" },
+    ],
   },
   {
-    title: "Import",
-    href: "/import",
-    icon: Upload,
+    label: "Recall",
+    items: [
+      { title: "Search", href: "/search", icon: Search, hint: "Keyword + semantic" },
+      { title: "Ask Jistory", href: "/ask", icon: Sparkles, hint: "Answers from history" },
+    ],
   },
   {
-    title: "Conversations",
-    href: "/conversations",
-    icon: MessageSquareText,
-  },
-  {
-    title: "Graph",
-    href: "/graph",
-    icon: Network,
-  },
-  {
-    title: "Search",
-    href: "/search",
-    icon: Search,
-  },
-  {
-    title: "Ask Jistory",
-    href: "/ask",
-    icon: Sparkles,
-  },
-  {
-    title: "Settings",
-    href: "/settings",
-    icon: Settings,
+    label: "Library",
+    items: [
+      { title: "Import", href: "/import", icon: Upload, hint: "ZIP, share link, Cursor" },
+      { title: "Settings", href: "/settings", icon: Settings },
+    ],
   },
 ]
+
+export const mainNav: NavItem[] = navGroups.flatMap((group) => group.items)
 
 export function getPageTitle(pathname: string): string {
   if (pathname.startsWith("/search")) return "Search"
@@ -62,4 +51,15 @@ export function getPageTitle(pathname: string): string {
     (item) => item.href !== "/" && pathname.startsWith(item.href)
   )
   return nested?.title ?? "Jistory"
+}
+
+/** Short line under the page title in the top bar. */
+export function getPageKicker(pathname: string): string {
+  if (pathname.startsWith("/conversations/") && pathname !== "/conversations") {
+    return "Thread"
+  }
+  const match = mainNav.find((item) =>
+    item.href === "/" ? pathname === "/" : pathname.startsWith(item.href)
+  )
+  return match?.hint ?? "Local-first memory"
 }

@@ -3,14 +3,27 @@
 import Link from "next/link"
 import { useEffect, useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
+import { Search as SearchIcon } from "lucide-react"
 
-import { DateRangeChips, rangeToIso, type MemoryRangeKey } from "@/components/memory/date-range-chips"
+import {
+  DateRangeChips,
+  rangeToIso,
+  type MemoryRangeKey,
+} from "@/components/memory/date-range-chips"
 import { EmptyState } from "@/components/layout/empty-state"
 import { PageIntro } from "@/components/layout/page-intro"
+import { SourceChip } from "@/components/layout/source-chip"
 import { ThreadFilament } from "@/components/layout/thread-filament"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { conversationTitle, formatDate, getDashboard, listConversationSources, searchMemories } from "@/lib/api"
+import { SkeletonRows } from "@/components/ui/skeleton"
+import {
+  conversationTitle,
+  formatDate,
+  getDashboard,
+  listConversationSources,
+  searchMemories,
+} from "@/lib/api"
 import type { SearchHit } from "@/types/api"
 
 const PAGE_SIZE = 20
@@ -83,7 +96,11 @@ export function SearchResults() {
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-6 py-8">
-      <PageIntro description="Keyword and semantic search over conversations on this machine. Press / or ⌘K from anywhere." />
+      <PageIntro
+        eyebrow="Search"
+        title="Find it again"
+        description="Keyword and semantic search across every conversation on this machine. Press / or ⌘K from anywhere."
+      />
 
       {hasMemories === false ? (
         <EmptyState
@@ -100,17 +117,24 @@ export function SearchResults() {
             router.replace(next ? `/search?q=${encodeURIComponent(next)}` : "/search")
           }}
         >
-          <Input
-            value={input}
-            onChange={(event) => setInput(event.target.value)}
-            placeholder="Search Grafana, Redis, FastAPI…"
-          />
-          <Button type="submit">Search</Button>
+          <div className="relative flex-1">
+            <SearchIcon className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={input}
+              onChange={(event) => setInput(event.target.value)}
+              placeholder="Search Grafana, Redis, FastAPI…"
+              className="h-11 pl-10 text-[15px]"
+              aria-label="Search query"
+            />
+          </div>
+          <Button type="submit" size="lg">
+            Search
+          </Button>
         </form>
       )}
 
       {hasMemories !== false && (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-start justify-between gap-3">
           <DateRangeChips
             range={dateRange}
             customFrom={customFrom}
@@ -134,7 +158,7 @@ export function SearchResults() {
               setSource(event.target.value)
               setPage(1)
             }}
-            className="field-select w-full max-w-xs"
+            className="field-select w-40"
             aria-label="Filter by source"
           >
             <option value="">All sources</option>
@@ -147,53 +171,66 @@ export function SearchResults() {
         </div>
       )}
 
-      {loading && (
-        <div className="text-sm text-muted-foreground">Searching…</div>
-      )}
+      {loading && <SkeletonRows rows={5} />}
 
-      {error && <p className="text-sm text-destructive">{error}</p>}
+      {error && (
+        <p className="surface rounded-lg border-destructive/30 bg-destructive/8 px-4 py-3 text-sm text-destructive">
+          {error}
+        </p>
+      )}
 
       {!loading &&
         hasMemories !== false &&
         queryParam.trim().length < 2 &&
         !error && (
-          <p className="text-sm text-muted-foreground">
-            Type at least two characters. Hits open the conversation with the
-            matching message highlighted.
-          </p>
+          <div className="surface rounded-xl px-6 py-12 text-center">
+            <p className="text-sm text-muted-foreground">
+              Type at least two characters. Hits open the conversation with the
+              matching message highlighted.
+            </p>
+          </div>
         )}
 
       {!loading && queryParam.trim().length >= 2 && total === 0 && !error && (
-        <p className="text-sm text-muted-foreground">No results found.</p>
+        <div className="surface rounded-xl px-6 py-12 text-center">
+          <p className="text-sm text-muted-foreground">No results found.</p>
+        </div>
       )}
 
-      <div className="flex flex-col gap-2">
-        {results.map((hit) => (
-          <Link
-            key={`${hit.conversation_id}:${hit.message_id}:${hit.score}`}
-            href={`/conversations/${hit.conversation_id}?message=${hit.message_id}`}
-            className="surface relative rounded-lg py-3 pr-4 pl-6 hover:bg-muted/40"
-          >
-            <ThreadFilament source={hit.source} />
-            <div className="flex items-center justify-between gap-3">
-              <p className="truncate text-sm font-medium">
-                {conversationTitle(hit.conversation_title)}
+      {!loading && results.length > 0 && (
+        <div className="flex flex-col gap-2">
+          {results.map((hit) => (
+            <Link
+              key={`${hit.conversation_id}:${hit.message_id}:${hit.score}`}
+              href={`/conversations/${hit.conversation_id}?message=${hit.message_id}`}
+              className="surface-interactive group/hit relative block py-3.5 pr-4 pl-6"
+            >
+              <ThreadFilament source={hit.source} />
+              <div className="flex items-center justify-between gap-3">
+                <p className="truncate text-sm font-medium transition-colors group-hover/hit:text-primary">
+                  {conversationTitle(hit.conversation_title)}
+                </p>
+                <div className="flex shrink-0 items-center gap-2">
+                  <SourceChip source={hit.source} />
+                  <span className="text-[11px] text-muted-foreground">
+                    {formatDate(hit.timestamp)}
+                  </span>
+                </div>
+              </div>
+              <p className="mt-1.5 line-clamp-3 text-sm leading-relaxed text-muted-foreground">
+                {hit.snippet}
               </p>
-              <span className="shrink-0 text-[11px] text-muted-foreground">
-                {hit.source} · {formatDate(hit.timestamp)}
-              </span>
-            </div>
-            <p className="mt-1 line-clamp-3 text-sm text-muted-foreground">
-              {hit.snippet}
-            </p>
-          </Link>
-        ))}
-      </div>
+            </Link>
+          ))}
+        </div>
+      )}
 
       {total > PAGE_SIZE && (
-        <div className="flex items-center justify-between text-sm">
-          <p className="text-muted-foreground">{total.toLocaleString()} results</p>
-          <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center justify-between gap-3 border-t border-border/60 pt-4">
+          <p className="text-xs text-muted-foreground">
+            Page {page} of {pageCount} · {total.toLocaleString()} results
+          </p>
+          <div className="flex items-center gap-2">
             <Button
               variant="outline"
               size="sm"
@@ -202,9 +239,6 @@ export function SearchResults() {
             >
               Previous
             </Button>
-            <span className="text-xs text-muted-foreground">
-              {page} / {pageCount}
-            </span>
             <Button
               variant="outline"
               size="sm"

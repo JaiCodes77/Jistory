@@ -538,10 +538,10 @@ function drawGraph(
   const dark = document.documentElement.classList.contains("dark")
   drawPaper(ctx, width, height, dark)
 
-  const muted = dark ? "rgba(226,232,240,0.9)" : "rgba(30,41,59,0.9)"
-  const labelBg = dark ? "rgba(12,16,26,0.88)" : "rgba(255,255,255,0.92)"
-  const dimEdge = dark ? "rgba(94,214,214,0.1)" : "rgba(15,90,110,0.1)"
-  const liveEdge = dark ? "rgba(94,214,214,0.46)" : "rgba(15,90,110,0.34)"
+  const muted = dark ? "rgba(230,236,243,0.92)" : "rgba(15,23,32,0.9)"
+  const labelBg = dark ? "rgba(8,12,17,0.9)" : "rgba(255,255,255,0.94)"
+  const dimEdge = dark ? "rgba(47,212,196,0.08)" : "rgba(10,115,108,0.09)"
+  const liveEdge = dark ? "rgba(47,212,196,0.5)" : "rgba(10,115,108,0.36)"
   const focus = neighborhood(selectedId, edges)
   const hasFocus = focus.size > 0
 
@@ -576,9 +576,13 @@ function drawGraph(
     ctx.globalAlpha = inFocus ? 1 : 0.14
     if (node.id === selectedId) {
       ctx.beginPath()
-      ctx.arc(node.x, node.y, radius + 11 / transform.k, 0, Math.PI * 2)
+      ctx.arc(node.x, node.y, radius + 14 / transform.k, 0, Math.PI * 2)
       ctx.fillStyle = sourceFill(node.source, dark)
-      ctx.globalAlpha = inFocus ? 0.18 : 0.06
+      ctx.globalAlpha = inFocus ? 0.14 : 0.05
+      ctx.fill()
+      ctx.beginPath()
+      ctx.arc(node.x, node.y, radius + 8 / transform.k, 0, Math.PI * 2)
+      ctx.globalAlpha = inFocus ? 0.22 : 0.07
       ctx.fill()
       ctx.globalAlpha = inFocus ? 1 : 0.14
     }
@@ -594,7 +598,7 @@ function drawGraph(
     ctx.fillStyle = sourceFill(node.source, dark)
     ctx.fill()
     ctx.lineWidth = 1 / transform.k
-    ctx.strokeStyle = dark ? "rgba(8,12,20,0.55)" : "rgba(255,255,255,0.85)"
+    ctx.strokeStyle = dark ? "rgba(8,12,17,0.6)" : "rgba(255,255,255,0.88)"
     ctx.stroke()
   }
 
@@ -632,7 +636,7 @@ function drawPaper(
   dark: boolean
 ) {
   const gap = 22
-  ctx.fillStyle = dark ? "rgba(94,214,214,0.07)" : "rgba(15,90,110,0.06)"
+  ctx.fillStyle = dark ? "rgba(230,236,243,0.05)" : "rgba(15,23,32,0.05)"
   for (let x = 12; x < width; x += gap) {
     for (let y = 12; y < height; y += gap) {
       ctx.beginPath()
